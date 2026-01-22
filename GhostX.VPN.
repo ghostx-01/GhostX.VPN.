@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostX VPN Pro 😈</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --ghost-blue: #0066ff;
+            --neon-cyan: #00f2ff;
+            --whatsapp-green: #25D366;
+            --dark-bg: #0a0a0c;
+            --card-bg: #121214;
+            --accent-glow: rgba(0, 102, 255, 0.4);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Background Glow */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--ghost-blue);
+            filter: blur(150px);
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        .app-container {
+            width: 340px;
+            background: var(--card-bg);
+            border-radius: 35px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-area h1 { 
+            color: white; 
+            margin: 0; 
+            font-size: 28px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px var(--ghost-blue);
+        }
+        
+        .ip-badge {
+            background: rgba(255,255,255,0.05);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            display: inline-block;
+            margin: 10px 0;
+            color: #aaa;
+        }
+
+        .server-trigger-btn {
+            background: #1c1c1f;
+            color: #efefef;
+            border: 1px solid #333;
+            padding: 15px 20px;
+            border-radius: 18px;
+            width: 100%;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+        .server-trigger-btn:hover { border-color: var(--ghost-blue); }
+
+        /* Modified Power Button */
+        .main-switch-wrapper {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 30px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .outer-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 102, 255, 0.2);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        .main-switch {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: #1a1a1c;
+            border: 6px solid #222;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: 0.5s all cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2;
+        }
+
+        .main-switch.connected {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 30px var(--accent-glow);
+            transform: scale(1.05);
+        }
+
+        .power-icon { 
+            font-size: 45px; 
+            color: #444; 
+            transition: 0.3s;
+        }
+        .connected .power-icon { color: var(--neon-cyan); text-shadow: 0 0 15px var(--neon-cyan); }
+
+        .power-label { 
+            font-weight: bold; 
+            font-size: 12px; 
+            margin-top: 8px; 
+            color: #666; 
+            letter-spacing: 1px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            padding: 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .stat-card span { display: block; font-size: 10px; color: #777; margin-bottom: 5px; text-transform: uppercase; }
+        .stat-card b { font-size: 16px; color: #fff; }
+
+        .help-btn {
+            background: linear-gradient(45deg, #25D366, #128C7E);
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            border-radius: 20px;
+            margin-top: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.2);
+        }
+
+        /* Server Modal Styling */
+        #serverModal {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            transition: 0.4s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        #serverModal.active { bottom: 0; }
+
+        .modal-body {
+            background: #161618;
+            border-radius: 30px 30px 0 0;
+            padding: 30px 20px;
+            max-height: 70%;
+            overflow-y: auto;
+        }
+
+        .server-item {
+            background: #1f1f23;
+            padding: 18px;
+            margin-bottom: 10px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .server-item:hover { border-color: var(--ghost-blue); background: #252529; }
+        
+        .ping { margin-left: auto; font-size: 12px; color: var(--whatsapp-green); }
+
+        .close-modal {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 15px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="logo-area">
+        <h1>GhostX VPN😈</h1>
+        <div class="ip-badge" id="ip-display">IP: 197.186.22.10 (Public)</div>
+    </div>
+
+    <button class="server-trigger-btn" onclick="toggleModal()">
+        <span id="active-server">Tanzania Server</span>
+        <i class="fas fa-chevron-right" style="font-size: 12px; color: var(--ghost-blue);"></i>
+    </button>
+
+    <div class="main-switch-wrapper">
+        <div class="outer-ring"></div>
+        <div class="main-switch" id="vpnBtn">
+            <i class="fas fa-power-off power-icon"></i>
+            <span class="power-label" id="btnLabel">DISCONNECTED</span>
+        </div>
+    </div>
+
+    <div id="status-text" style="color: #666; font-size: 13px; margin-bottom: 15px;">Protocol: OpenVPN (UDP)</div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span>Download</span>
+            <b id="speed-val">0.0 <small>Mb/s</small></b>
+        </div>
+        <div class="stat-card">
+            <span>Security</span>
+            <b id="ads-status" style="color: #555;">AES-256</b>
+        </div>
+    </div>
+
+    <a href="https://wa.me/255766904211" class="help-btn" target="_blank">
+        <i class="fab fa-whatsapp"></i> GHOSTX SUPPORT
+    </a>
+
+    <div style="margin-top: 20px; font-size: 10px; color: #444; letter-spacing: 1px;">
+        POWERED BY GHOSTX © 2026
+    </div>
+</div>
+
+<div id="serverModal">
+    <div class="modal-body">
+        <h3 style="margin-top:0; margin-bottom: 20px;">Select Network</h3>
+        <div class="server-item" onclick="setServer('Vodacom TZ', '102.15.2.1')">
+            <i class="fas fa-signal" style="color: red;"></i> Vodacom Tanzania <span class="ping">24ms</span>
+        </div>
+        <div class="server-item" onclick="setServer('Tigo TZ', '196.45.1.5')">
+            <i class="fas fa-signal" style="color: #0066ff;"></i> Tigo Tanzania <span class="ping">31ms</span>
+        </div>
+        <div class="server-item" onclick="setServer('Halotel', '172.16.0.4')">
+            <i class="fas fa-signal" style="color: orange;"></i> Halotel <span class="ping">18ms</span>
+        </div>
+        <div class="server-item" onclick="setServer('Airtel TZ', '105.23.4.1')">
+            <i class="fas fa-signal" style="color: #ff3333;"></i> Airtel Tanzania <span class="ping">42ms</span>
+        </div>
+        <button class="close-modal" onclick="toggleModal()">CANCEL</button>
+    </div>
+</div>
+
+<script>
+    const vpnBtn = document.getElementById('vpnBtn');
+    const btnLabel = document.getElementById('btnLabel');
+    const adsStatus = document.getElementById('ads-status');
+    const speedVal = document.getElementById('speed-val');
+    const statusText = document.getElementById('status-text');
+    const ipDisplay = document.getElementById('ip-display');
+    const modal = document.getElementById('serverModal');
+    
+    let isConnected = false;
+
+    function toggleModal() {
+        modal.classList.toggle('active');
+    }
+
+    function setServer(name, fakeIp) {
+        document.getElementById('active-server').innerText = name;
+        if(isConnected) {
+            ipDisplay.innerText = "IP: " + fakeIp + " (Ghost)";
+        }
+        toggleModal();
+    }
+
+    vpnBtn.addEventListener('click', () => {
+        if (!isConnected) {
+            // Connecting state
+            btnLabel.innerText = "SHIELDING...";
+            vpnBtn.style.opacity = "0.7";
+            
+            setTimeout(() => {
+                isConnected = true;
+                vpnBtn.style.opacity = "1";
+                vpnBtn.classList.add('connected');
+                btnLabel.innerText = "PROTECTED";
+                btnLabel.style.color = "var(--neon-cyan)";
+                adsStatus.style.color = "#00ffcc";
+                statusText.innerText = "Status: Encrypted Connection";
+                statusText.style.color = "var(--neon-cyan)";
+                ipDisplay.innerText = "IP: 10.0.8.24 (Ghost Mode)";
+                ipDisplay.style.color = "var(--neon-cyan)";
+                updateSpeed();
+            }, 1500);
+        } else {
+            // Disconnect
+            isConnected = false;
+            vpnBtn.classList.remove('connected');
+            btnLabel.innerText = "DISCONNECTED";
+            btnLabel.style.color = "#666";
+            adsStatus.style.color = "#555";
+            speedVal.innerHTML = "0.0 <small>Mb/s</small>";
+            statusText.innerText = "Protocol: OpenVPN (UDP)";
+            statusText.style.color = "#666";
+            ipDisplay.innerText = "IP: 197.186.22.10 (Public)";
+            ipDisplay.style.color = "#aaa";
+        }
+    });
+
+    function updateSpeed() {
+        if (isConnected) {
+            let s = (Math.random() * 25 + 2).toFixed(1);
+            speedVal.innerHTML = s + " <small>Mb/s</small>";
+            setTimeout(updateSpeed, 2000);
+        }
+    }
+</script>
+
+</body>
+</html>
